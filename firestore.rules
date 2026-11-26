@@ -1,0 +1,482 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything unless explicitly permitted
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && userId != 'access' && request.auth.uid == userId;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true &&
+             'email' in request.auth.token &&
+             request.auth.token.email is string &&
+             request.auth.token.email.size() > 0;
+    }
+
+    function configAccessPath() {
+      return /databases/$(database)/documents/config/access;
+    }
+
+    function usersAccessPath() {
+      return /databases/$(database)/documents/users/access;
+    }
+
+    function isInAccessDoc(path) {
+      return exists(path) &&
+             get(path).data.keys().hasAll(['approvedEmails']) &&
+             get(path).data.approvedEmails is list &&
+             request.auth.token.email.lower() in get(path).data.approvedEmails;
+    }
+
+    function isApprovedUser() {
+      return isVerifiedEmail() && (
+        isInAccessDoc(configAccessPath()) ||
+        (!exists(configAccessPath()) && isInAccessDoc(usersAccessPath()))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_.\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidCloudStorage(cs) {
+      return cs is map &&
+             cs.keys().hasOnly([
+               'googleDriveEnabled', 'googleDriveAccessToken',
+               'googleDriveAccountName', 'googleDriveAccountEmail', 'googleDriveFolderId',
+               'oneDriveEnabled', 'oneDriveAccessToken',
+               'dropboxEnabled', 'dropboxAccessToken'
+             ]) &&
+             (!('googleDriveEnabled' in cs) || cs.googleDriveEnabled is bool) &&
+             (!('googleDriveAccessToken' in cs) || (cs.googleDriveAccessToken is string && cs.googleDriveAccessToken.size() == 0)) &&
+             (!('googleDriveAccountName' in cs) || isValidString(cs.googleDriveAccountName, 120)) &&
+             (!('googleDriveAccountEmail' in cs) || isValidString(cs.googleDriveAccountEmail, 200)) &&
+             (!('googleDriveFolderId' in cs) || isValidString(cs.googleDriveFolderId, 160)) &&
+             (!('oneDriveEnabled' in cs) || cs.oneDriveEnabled is bool) &&
+             (!('oneDriveAccessToken' in cs) || (cs.oneDriveAccessToken is string && cs.oneDriveAccessToken.size() == 0)) &&
+             (!('dropboxEnabled' in cs) || cs.dropboxEnabled is bool) &&
+             (!('dropboxAccessToken' in cs) || (cs.dropboxAccessToken is string && cs.dropboxAccessToken.size() == 0));
+    }
+
+    function isValidSettings(data, expectedUid) {
+      return data.keys().hasAll(['userId', 'appraiser1Name', 'appraiser2Name', 'helperName']) &&
+             data.keys().hasOnly([
+               'userId', 'appraiser1Name', 'appraiser2Name', 'helperName',
+               'split1', 'split2', 'splitHelper', 'bankMode', 'bankShareValue',
+               'feeMode', 'feeStandard', 'feeHigh', 'feeThreshold', 'feePercent',
+               'feeMin', 'feeMax', 'packetRate', 'reminderDays', 'rateWhatsapp',
+               'rateProxy', 'rateFetchedAt', 'rateVia', 'agriPercent', 'nonAgriPercent',
+               'nonAgriAbove5lPercent', 'rate', 'rateSavedFor', 'rateRounding',
+               'branchName', 'branchCode', 'reminder', 'cloudStorage', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == expectedUid &&
+             isValidString(data.appraiser1Name, 120) && data.appraiser1Name.size() >= 1 &&
+             isValidString(data.appraiser2Name, 120) && data.appraiser2Name.size() >= 1 &&
+             isValidString(data.helperName, 120) && data.helperName.size() >= 1 &&
+             (!('split1' in data) || data.split1 is number) &&
+             (!('split2' in data) || data.split2 is number) &&
+             (!('splitHelper' in data) || data.splitHelper is number) &&
+             (!('bankMode' in data) || data.bankMode in ['percent', 'fixed']) &&
+             (!('bankShareValue' in data) || data.bankShareValue is number) &&
+             (!('feeMode' in data) || data.feeMode in ['fixed', 'percent']) &&
+             (!('feeStandard' in data) || data.feeStandard is number) &&
+             (!('feeHigh' in data) || data.feeHigh is number) &&
+             (!('feeThreshold' in data) || data.feeThreshold is number) &&
+             (!('feePercent' in data) || data.feePercent is number) &&
+             (!('feeMin' in data) || data.feeMin is number) &&
+             (!('feeMax' in data) || data.feeMax is number) &&
+             (!('packetRate' in data) || data.packetRate is number) &&
+             (!('reminderDays' in data) || data.reminderDays is int) &&
+             (!('rateWhatsapp' in data) || isValidString(data.rateWhatsapp, 200)) &&
+             (!('rateProxy' in data) || isValidString(data.rateProxy, 500)) &&
+             (!('rateFetchedAt' in data) || isValidString(data.rateFetchedAt, 80)) &&
+             (!('rateVia' in data) || isValidString(data.rateVia, 500)) &&
+             (!('agriPercent' in data) || data.agriPercent is number) &&
+             (!('nonAgriPercent' in data) || data.nonAgriPercent is number) &&
+             (!('nonAgriAbove5lPercent' in data) || data.nonAgriAbove5lPercent is number) &&
+             (!('rate' in data) || data.rate is number) &&
+             (!('rateSavedFor' in data) || isValidString(data.rateSavedFor, 40)) &&
+             (!('rateRounding' in data) || data.rateRounding in ['nearest', 'up', 'down', 'truncate']) &&
+             (!('branchName' in data) || isValidString(data.branchName, 120)) &&
+             (!('branchCode' in data) || isValidString(data.branchCode, 40)) &&
+             (!('reminder' in data) || data.reminder is map) &&
+             (!('cloudStorage' in data) || isValidCloudStorage(data.cloudStorage)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 64));
+    }
+
+    function isValidCustomer(data, expectedUid) {
+      return data.keys().hasAll(['id', 'userId', 'name']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'name', 'mobile', 'altMobile', 'address', 'aadhaar',
+               'otherId', 'account', 'ifsc', 'bankCustomerId', 'nominee',
+               'nomineeRelation', 'nomineeAge', 'photoId', 'kycPhotoIds',
+               'links', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId == expectedUid &&
+             isValidString(data.name, 200) && data.name.size() >= 1 &&
+             (!('mobile' in data) || isValidString(data.mobile, 40)) &&
+             (!('altMobile' in data) || isValidString(data.altMobile, 80)) &&
+             (!('address' in data) || isValidString(data.address, 500)) &&
+             (!('aadhaar' in data) || isValidString(data.aadhaar, 40)) &&
+             (!('otherId' in data) || isValidString(data.otherId, 120)) &&
+             (!('account' in data) || isValidString(data.account, 60)) &&
+             (!('ifsc' in data) || isValidString(data.ifsc, 30)) &&
+             (!('bankCustomerId' in data) || isValidString(data.bankCustomerId, 60)) &&
+             (!('nominee' in data) || isValidString(data.nominee, 200)) &&
+             (!('nomineeRelation' in data) || isValidString(data.nomineeRelation, 80)) &&
+             (!('nomineeAge' in data) || isValidString(data.nomineeAge, 20)) &&
+             (!('photoId' in data) || isValidString(data.photoId, 128)) &&
+             (!('kycPhotoIds' in data) || (
+               data.kycPhotoIds is list &&
+               data.kycPhotoIds.size() <= 50 &&
+               (data.kycPhotoIds.size() == 0 || data.kycPhotoIds[0] is string)
+             )) &&
+             (!('links' in data) || (
+               data.links is list &&
+               data.links.size() <= 100 &&
+               (data.links.size() == 0 || data.links[0] is map)
+             )) &&
+             (!('createdAt' in data) || isValidString(data.createdAt, 64)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 64));
+    }
+
+    function isValidLoan(data, expectedUid) {
+      return data.keys().hasAll(['id', 'userId', 'amount']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'cid', 'ledger', 'loanAccountNumber', 'loanType',
+               'bankCustomerId', 'altMobile', 'nominee', 'nomineeRelation', 'nomineeAge',
+               'amount', 'charge', 'received', 'bankStaff', 'isBankStaff',
+               'date', 'renewal', 'renewalStatus', 'renewedFrom', 'renewedTo',
+               'imageIds', 'previousImageIds', 'notes', 'alloc',
+               'renewalHistory', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId == expectedUid &&
+             (!('cid' in data) || isValidString(data.cid, 128)) &&
+             (!('ledger' in data) || isValidString(data.ledger, 120)) &&
+             (!('loanAccountNumber' in data) || isValidString(data.loanAccountNumber, 80)) &&
+             (!('loanType' in data) || (data.loanType is string && data.loanType in ['', 'PA', 'PF'])) &&
+             (!('bankCustomerId' in data) || isValidString(data.bankCustomerId, 60)) &&
+             (!('altMobile' in data) || isValidString(data.altMobile, 80)) &&
+             (!('nominee' in data) || isValidString(data.nominee, 200)) &&
+             (!('nomineeRelation' in data) || isValidString(data.nomineeRelation, 80)) &&
+             (!('nomineeAge' in data) || isValidString(data.nomineeAge, 20)) &&
+             data.amount is number && data.amount >= 0 &&
+             (!('charge' in data) || (data.charge is number && data.charge >= 0)) &&
+             (!('received' in data) || (data.received is number && data.received >= 0)) &&
+             (!('bankStaff' in data) || data.bankStaff is bool) &&
+             (!('isBankStaff' in data) || data.isBankStaff is bool) &&
+             (!('date' in data) || isValidString(data.date, 40)) &&
+             (!('renewal' in data) || isValidString(data.renewal, 40)) &&
+             (!('renewalStatus' in data) || isValidString(data.renewalStatus, 60)) &&
+             (!('renewedFrom' in data) || isValidString(data.renewedFrom, 128)) &&
+             (!('renewedTo' in data) || isValidString(data.renewedTo, 128)) &&
+             (!('imageIds' in data) || (
+               data.imageIds is list &&
+               data.imageIds.size() <= 50 &&
+               (data.imageIds.size() == 0 || data.imageIds[0] is string)
+             )) &&
+             (!('previousImageIds' in data) || (
+               data.previousImageIds is list &&
+               data.previousImageIds.size() <= 50 &&
+               (data.previousImageIds.size() == 0 || data.previousImageIds[0] is string)
+             )) &&
+             (!('notes' in data) || isValidString(data.notes, 2000)) &&
+             (!('alloc' in data) || data.alloc is map) &&
+             (!('renewalHistory' in data) || (
+               data.renewalHistory is list &&
+               data.renewalHistory.size() <= 100 &&
+               (data.renewalHistory.size() == 0 || data.renewalHistory[0] is map)
+             )) &&
+             (!('createdAt' in data) || isValidString(data.createdAt, 64)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 64));
+    }
+
+    function isValidInspection(data, expectedUid) {
+      return data.keys().hasAll(['id', 'userId', 'packets']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'date', 'branch', 'packets', 'rate',
+               'charge', 'received', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId == expectedUid &&
+             (!('date' in data) || isValidString(data.date, 40)) &&
+             (!('branch' in data) || isValidString(data.branch, 120)) &&
+             data.packets is int && data.packets >= 0 &&
+             (!('rate' in data) || (data.rate is number && data.rate >= 0)) &&
+             (!('charge' in data) || (data.charge is number && data.charge >= 0)) &&
+             (!('received' in data) || (data.received is number && data.received >= 0)) &&
+             (!('createdAt' in data) || isValidString(data.createdAt, 64)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 64));
+    }
+
+    function isValidExternalInspection(data, expectedUid) {
+      return data.keys().hasAll(['id', 'userId', 'appraiserName']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'appraiserName', 'managerName',
+               'packets', 'dates', 'notes', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId == expectedUid &&
+             isValidString(data.appraiserName, 160) && data.appraiserName.size() >= 1 &&
+             (!('managerName' in data) || isValidString(data.managerName, 160)) &&
+             (!('packets' in data) || (data.packets is int && data.packets >= 0)) &&
+             (!('dates' in data) || (
+               data.dates is list &&
+               data.dates.size() <= 200 &&
+               (data.dates.size() == 0 || data.dates[0] is string)
+             )) &&
+             (!('notes' in data) || isValidString(data.notes, 2000)) &&
+             (!('createdAt' in data) || isValidString(data.createdAt, 64)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 64));
+    }
+
+    function isValidPayment(data, expectedUid) {
+      return data.keys().hasAll(['id', 'userId', 'acct', 'amount', 'status']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'acct', 'date', 'amount', 'note',
+               'status', 'createdAt', 'updatedAt', 'history'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId == expectedUid &&
+             data.acct in ['a2', 'hA1', 'hA2'] &&
+             (!('date' in data) || isValidString(data.date, 40)) &&
+             data.amount is number && data.amount >= 0 &&
+             (!('note' in data) || isValidString(data.note, 500)) &&
+             data.status in ['active', 'reversed'] &&
+             (!('createdAt' in data) || isValidString(data.createdAt, 64)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 64)) &&
+             (!('history' in data) || (
+               data.history is list &&
+               data.history.size() <= 100 &&
+               (data.history.size() == 0 || data.history[0] is map)
+             ));
+    }
+
+    function isValidReceivable(data, expectedUid) {
+      return data.keys().hasAll(['id', 'userId', 'amount']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'sourceDate', 'amount', 'description',
+               'paid', 'payments', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId == expectedUid &&
+             (!('sourceDate' in data) || isValidString(data.sourceDate, 40)) &&
+             data.amount is number && data.amount >= 0 &&
+             (!('description' in data) || isValidString(data.description, 500)) &&
+             (!('paid' in data) || (data.paid is number && data.paid >= 0)) &&
+             (!('payments' in data) || (
+               data.payments is list &&
+               data.payments.size() <= 100 &&
+               (data.payments.size() == 0 || data.payments[0] is map)
+             )) &&
+             (!('createdAt' in data) || isValidString(data.createdAt, 64)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 64));
+    }
+
+    function isValidHoliday(data, expectedUid) {
+      return data.keys().hasAll(['id', 'userId', 'date', 'name']) &&
+             data.keys().hasOnly(['id', 'userId', 'date', 'name', 'createdAt', 'updatedAt']) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId == expectedUid &&
+             isValidString(data.date, 40) &&
+             isValidString(data.name, 120) && data.name.size() >= 1 &&
+             (!('createdAt' in data) || isValidString(data.createdAt, 64)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 64));
+    }
+
+    function isValidPhoto(data, expectedUid) {
+      return data.keys().hasAll(['id', 'userId', 'type', 'mimeType']) &&
+             data.keys().hasOnly([
+               'id', 'userId', 'loanId', 'customerId', 'ledger',
+               'type', 'mimeType', 'dataUrl', 'storageProvider',
+               'cloudUrl', 'filename', 'createdAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.userId is string && data.userId == expectedUid &&
+             (!('loanId' in data) || isValidString(data.loanId, 128)) &&
+             (!('customerId' in data) || isValidString(data.customerId, 128)) &&
+             (!('ledger' in data) || isValidString(data.ledger, 120)) &&
+             isValidString(data.type, 40) &&
+              isValidString(data.mimeType, 80) &&
+              (!('dataUrl' in data) || (data.dataUrl is string && data.dataUrl.size() == 0)) &&
+              (!('storageProvider' in data) || isValidString(data.storageProvider, 30)) &&
+              (!('cloudUrl' in data) || isValidString(data.cloudUrl, 1000)) &&
+              (!('filename' in data) || isValidString(data.filename, 260)) &&
+              (!('createdAt' in data) || isValidString(data.createdAt, 64));
+    }
+
+    // Backend-managed authorization list (read/write only via Firebase Console or Admin SDK)
+    match /config/{docId} {
+      allow read, write: if false;
+    }
+
+    // Legacy shared workspace locked to read-only own-record migration for approved accounts.
+    // All active reads and writes must go exclusively to /users/{request.auth.uid}/...
+    match /workspaces/{workspaceId} {
+      allow read, write: if false;
+
+      match /settings/{settingId} {
+        allow list: if false;
+        allow get: if workspaceId == 'shared' && isApprovedUser() && settingId == 'main' && (resource == null || existing().userId == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+
+      match /customers/{customerId} {
+        allow list: if workspaceId == 'shared' && isApprovedUser() && resource.data.userId == request.auth.uid;
+        allow get: if workspaceId == 'shared' && isApprovedUser() && isValidId(customerId) && (resource == null || existing().userId == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+
+      match /loans/{loanId} {
+        allow list: if workspaceId == 'shared' && isApprovedUser() && resource.data.userId == request.auth.uid;
+        allow get: if workspaceId == 'shared' && isApprovedUser() && isValidId(loanId) && (resource == null || existing().userId == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+
+      match /inspections/{inspectionId} {
+        allow list: if workspaceId == 'shared' && isApprovedUser() && resource.data.userId == request.auth.uid;
+        allow get: if workspaceId == 'shared' && isApprovedUser() && isValidId(inspectionId) && (resource == null || existing().userId == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+
+      match /payments/{paymentId} {
+        allow list: if workspaceId == 'shared' && isApprovedUser() && resource.data.userId == request.auth.uid;
+        allow get: if workspaceId == 'shared' && isApprovedUser() && isValidId(paymentId) && (resource == null || existing().userId == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+
+      match /receivables/{receivableId} {
+        allow list: if workspaceId == 'shared' && isApprovedUser() && resource.data.userId == request.auth.uid;
+        allow get: if workspaceId == 'shared' && isApprovedUser() && isValidId(receivableId) && (resource == null || existing().userId == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+
+      match /holidays/{holidayId} {
+        allow list: if workspaceId == 'shared' && isApprovedUser() && resource.data.userId == request.auth.uid;
+        allow get: if workspaceId == 'shared' && isApprovedUser() && isValidId(holidayId) && (resource == null || existing().userId == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+
+      match /photos/{photoId} {
+        allow list: if workspaceId == 'shared' && isApprovedUser() && resource.data.userId == request.auth.uid;
+        allow get: if workspaceId == 'shared' && isApprovedUser() && isValidId(photoId) && (resource == null || existing().userId == request.auth.uid);
+        allow create, update, delete: if false;
+      }
+    }
+
+    // Explicitly lock /users/access so no client can read or modify the allowlist
+    match /users/access {
+      allow read, write: if false;
+    }
+
+    // Per-account isolated GoldDesk data (strictly owner + approved allowlist, immutable userId/id, no admin bypass, no token storage)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isApprovedUser();
+      allow list: if false;
+      allow create, update: if isOwner(userId) &&
+                               isApprovedUser() &&
+                               incoming().keys().hasOnly(['email', 'displayName', 'updatedAt']) &&
+                               (!('email' in incoming()) || isValidString(incoming().email, 200)) &&
+                               (!('displayName' in incoming()) || isValidString(incoming().displayName, 200)) &&
+                               (!('updatedAt' in incoming()) || isValidString(incoming().updatedAt, 64));
+      allow delete: if isOwner(userId) && isApprovedUser();
+
+      match /settings/{settingId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(settingId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(settingId) && isValidSettings(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(settingId) && isValidSettings(incoming(), userId) && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(settingId);
+      }
+
+      match /customers/{customerId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(customerId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(customerId) && incoming().id == customerId && isValidCustomer(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(customerId) && isValidCustomer(incoming(), userId) && incoming().userId == existing().userId && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(customerId);
+      }
+
+      match /loans/{loanId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(loanId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(loanId) && incoming().id == loanId && isValidLoan(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(loanId) && isValidLoan(incoming(), userId) && incoming().userId == existing().userId && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(loanId);
+      }
+
+      match /inspections/{inspectionId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(inspectionId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(inspectionId) && incoming().id == inspectionId && isValidInspection(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(inspectionId) && isValidInspection(incoming(), userId) && incoming().userId == existing().userId && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(inspectionId);
+      }
+
+      match /externalInspections/{externalId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(externalId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(externalId) && incoming().id == externalId && isValidExternalInspection(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(externalId) && isValidExternalInspection(incoming(), userId) && incoming().userId == existing().userId && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(externalId);
+      }
+
+      match /payments/{paymentId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(paymentId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(paymentId) && incoming().id == paymentId && isValidPayment(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(paymentId) && isValidPayment(incoming(), userId) && incoming().userId == existing().userId && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(paymentId);
+      }
+
+      match /receivables/{receivableId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(receivableId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(receivableId) && incoming().id == receivableId && isValidReceivable(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(receivableId) && isValidReceivable(incoming(), userId) && incoming().userId == existing().userId && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(receivableId);
+      }
+
+      match /holidays/{holidayId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(holidayId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(holidayId) && incoming().id == holidayId && isValidHoliday(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(holidayId) && isValidHoliday(incoming(), userId) && incoming().userId == existing().userId && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(holidayId);
+      }
+
+      match /photos/{photoId} {
+        allow list: if isOwner(userId) && isApprovedUser();
+        allow get: if isOwner(userId) && isApprovedUser() && isValidId(photoId);
+        allow create: if isOwner(userId) && isApprovedUser() && isValidId(photoId) && incoming().id == photoId && isValidPhoto(incoming(), userId);
+        allow update: if isOwner(userId) && isApprovedUser() && isValidId(photoId) && isValidPhoto(incoming(), userId) && incoming().userId == existing().userId && incoming().id == existing().id;
+        allow delete: if isOwner(userId) && isApprovedUser() && isValidId(photoId);
+      }
+    }
+  }
+}

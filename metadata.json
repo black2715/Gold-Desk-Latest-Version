@@ -1,0 +1,8 @@
+{
+  "name": "Gold Desk",
+  "description": "Professional gold appraiser management system for PNB gold loans, appraisals, settlements, real-time rates, and customer reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

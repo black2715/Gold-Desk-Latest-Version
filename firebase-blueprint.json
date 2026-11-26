@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "Settings": {
+      "title": "AppSettings",
+      "description": "User workspace configuration, appraiser splits, fee rules, gold rate state, reminder template, and cloud backup settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "appraiser1Name": { "type": "string" },
+        "appraiser2Name": { "type": "string" },
+        "helperName": { "type": "string" },
+        "split1": { "type": "number" },
+        "split2": { "type": "number" },
+        "splitHelper": { "type": "number" },
+        "bankMode": { "type": "string", "enum": ["percent", "fixed"] },
+        "bankShareValue": { "type": "number" },
+        "feeMode": { "type": "string", "enum": ["fixed", "percent"] },
+        "feeStandard": { "type": "number" },
+        "feeHigh": { "type": "number" },
+        "feeThreshold": { "type": "number" },
+        "feePercent": { "type": "number" },
+        "feeMin": { "type": "number" },
+        "feeMax": { "type": "number" },
+        "packetRate": { "type": "number" },
+        "reminderDays": { "type": "integer" },
+        "rateWhatsapp": { "type": "string" },
+        "rateProxy": { "type": "string" },
+        "rateFetchedAt": { "type": "string" },
+        "rateVia": { "type": "string" },
+        "agriPercent": { "type": "number" },
+        "nonAgriPercent": { "type": "number" },
+        "nonAgriAbove5lPercent": { "type": "number" },
+        "rate": { "type": "number" },
+        "rateSavedFor": { "type": "string" },
+        "rateRounding": { "type": "string", "enum": ["nearest", "up", "down", "truncate"] },
+        "branchName": { "type": "string" },
+        "branchCode": { "type": "string" },
+        "reminder": { "type": "object" },
+        "cloudStorage": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "appraiser1Name", "appraiser2Name", "helperName"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Gold loan customer profile and KYC references.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "mobile": { "type": "string" },
+        "altMobile": { "type": "string" },
+        "address": { "type": "string" },
+        "aadhaar": { "type": "string" },
+        "otherId": { "type": "string" },
+        "account": { "type": "string" },
+        "ifsc": { "type": "string" },
+        "bankCustomerId": { "type": "string" },
+        "nominee": { "type": "string" },
+        "nomineeRelation": { "type": "string" },
+        "nomineeAge": { "type": "string" },
+        "photoId": { "type": "string" },
+        "kycPhotoIds": { "type": "array" },
+        "links": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "name"]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "Gold loan appraisal record, fee allocation, and renewal chain.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "cid": { "type": "string" },
+        "ledger": { "type": "string" },
+        "loanAccountNumber": { "type": "string" },
+        "bankCustomerId": { "type": "string" },
+        "altMobile": { "type": "string" },
+        "nominee": { "type": "string" },
+        "nomineeRelation": { "type": "string" },
+        "nomineeAge": { "type": "string" },
+        "amount": { "type": "number" },
+        "charge": { "type": "number" },
+        "received": { "type": "number" },
+        "bankStaff": { "type": "boolean" },
+        "date": { "type": "string" },
+        "renewal": { "type": "string" },
+        "renewalStatus": { "type": "string", "enum": ["Active", "Renewed", "Closed Loan", "Sent off / completed"] },
+        "renewedFrom": { "type": "string" },
+        "renewedTo": { "type": "string" },
+        "imageIds": { "type": "array" },
+        "previousImageIds": { "type": "array" },
+        "notes": { "type": "string" },
+        "alloc": { "type": "object" },
+        "renewalHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "ledger", "amount"]
+    },
+    "Inspection": {
+      "title": "Inspection",
+      "description": "Branch gold packet inspection entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "branch": { "type": "string" },
+        "packets": { "type": "integer" },
+        "rate": { "type": "number" },
+        "charge": { "type": "number" },
+        "received": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "date", "packets"]
+    },
+    "ExternalInspection": {
+      "title": "ExternalInspection",
+      "description": "External bank appraiser inspection tracking log (excluded from financial totals).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "appraiserName": { "type": "string" },
+        "managerName": { "type": "string" },
+        "packets": { "type": "integer" },
+        "dates": { "type": "array" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "appraiserName"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Settlement payout record between appraisers and helper.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "acct": { "type": "string", "enum": ["a2", "hA1", "hA2"] },
+        "date": { "type": "string" },
+        "amount": { "type": "number" },
+        "note": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "reversed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "history": { "type": "array" }
+      },
+      "required": ["id", "userId", "acct", "amount", "status"]
+    },
+    "Receivable": {
+      "title": "Receivable",
+      "description": "Adjustment / receivable entry with receipt history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "sourceDate": { "type": "string" },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "paid": { "type": "number" },
+        "payments": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "amount"]
+    },
+    "Holiday": {
+      "title": "Holiday",
+      "description": "Configured non-working holiday date.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "date", "name"]
+    },
+    "LoanPhoto": {
+      "title": "LoanPhoto",
+      "description": "Metadata and Google Drive reference for compressed photos and KYC PDFs (Firestore stores metadata only with empty dataUrl).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "loanId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "ledger": { "type": "string" },
+        "type": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "dataUrl": { "type": "string", "description": "Always empty string in Firestore; actual media bytes reside in Google Drive and local device cache." },
+        "storageProvider": { "type": "string" },
+        "cloudUrl": { "type": "string" },
+        "filename": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "mimeType"]
+    }
+  },
+  "firestore": {
+    "/config/access": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "approvedEmails": { "type": "array" }
+        },
+        "required": ["approvedEmails"]
+      },
+      "description": "Backend-managed allowlist of authorized Google account emails (read/write disabled for clients)."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/Settings" },
+      "description": "Private per-account configuration document (main), isolated to userId and gated by /config/access or /users/access."
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Private per-account customer profiles, isolated to userId."
+    },
+    "/users/{userId}/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/Loan" },
+      "description": "Private per-account gold loans, isolated to userId."
+    },
+    "/users/{userId}/inspections/{inspectionId}": {
+      "schema": { "$ref": "#/entities/Inspection" },
+      "description": "Private per-account inspection logs, isolated to userId."
+    },
+    "/users/{userId}/externalInspections/{externalId}": {
+      "schema": { "$ref": "#/entities/ExternalInspection" },
+      "description": "Private per-account external bank appraiser inspection logs (no financial impact)."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Private per-account settlement payments, isolated to userId."
+    },
+    "/users/{userId}/receivables/{receivableId}": {
+      "schema": { "$ref": "#/entities/Receivable" },
+      "description": "Private per-account receivables and adjustments, isolated to userId."
+    },
+    "/users/{userId}/holidays/{holidayId}": {
+      "schema": { "$ref": "#/entities/Holiday" },
+      "description": "Private per-account holiday calendar entries, isolated to userId."
+    },
+    "/users/{userId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/LoanPhoto" },
+      "description": "Private per-account photo and KYC PDF metadata referencing Google Drive files (zero media bytes in Firestore)."
+    }
+  }
+}

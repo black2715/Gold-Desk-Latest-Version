@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoldDesk — Gold Loan Appraiser &amp; Settlement Desk</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #1f1a14;
+      --muted: #655b4e;
+      --accent: #9a6b16;
+      --accent-soft: #f5ead2;
+      --border: #e6dccb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      letter-spacing: -0.02em;
+    }
+    p.lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding-top: 12px;
+    }
+    a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <span class="badge">GoldDesk Android App</span>
+      <h1>GoldDesk</h1>
+      <p class="lead">
+        Gold appraiser management system for gold loans, daily 22K gold rates,
+        settlements, renewal reminders, customer records, and secure cloud synchronization.
+      </p>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Loan &amp; Appraisal Tracking</h2>
+        <p>Manage customer profiles, gold loan ledgers, appraisal fees, inspections, and settlement schedules.</p>
+      </article>
+      <article class="card">
+        <h2>Real-Time Cloud Sync</h2>
+        <p>Sign in with an authorized GoldDesk Google account to back up and sync appraisal records across approved devices via Cloud Firestore.</p>
+      </article>
+      <article class="card">
+        <h2>Optional Google Drive Photo Backup</h2>
+        <p>Store customer and packet photos safely in your own Google Drive folder using least-privilege per-file access.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Support &amp; Privacy</h2>
+      <p>
+        Need help or account data support? Contact your GoldDesk workspace administrator.
+        Read the <a href="./privacy.html">GoldDesk Privacy Policy</a>.
+      </p>
+    </section>
+
+    <footer>
+      &copy; 2026 GoldDesk &middot; <a href="./privacy.html">Privacy Policy</a>
+    </footer>
+  </main>
+</body>
+</html>

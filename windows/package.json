@@ -1,0 +1,63 @@
+{
+  "name": "golddesk-desktop",
+  "productName": "GoldDesk",
+  "version": "1.0.0",
+  "description": "Professional gold appraiser management system for PNB gold loans, appraisals, settlements, real-time rates, and customer reminders.",
+  "main": "main.js",
+  "author": "GoldDesk",
+  "license": "ISC",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.mjs",
+    "pack:win": "electron-builder --win --dir",
+    "dist:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.8"
+  },
+  "build": {
+    "appId": "com.aistudio.golddesk.desktop",
+    "productName": "GoldDesk",
+    "icon": "app/assets/icon.ico",
+    "files": [
+      "app/**/*",
+      "main.js",
+      "preload.js",
+      "vaultCrypto.js",
+      "driveOAuth.js",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "icon": "app/assets/icon.ico",
+      "verifyUpdateCodeSignature": false,
+      "signtoolOptions": {
+        "signingHashAlgorithms": [
+          "sha256"
+        ],
+        "timeStampServer": "https://timestamp.digicert.com",
+        "rfc3161TimeStampServer": "https://timestamp.digicert.com"
+      },
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "app/assets/icon.ico",
+      "uninstallerIcon": "app/assets/icon.ico",
+      "installerHeaderIcon": "app/assets/icon.ico"
+    }
+  }
+}

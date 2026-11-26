@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — GoldDesk</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #1f1a14;
+      --muted: #655b4e;
+      --accent: #9a6b16;
+      --border: #e6dccb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 28px;
+    }
+    h2 {
+      margin-top: 24px;
+      font-size: 18px;
+    }
+    p, li {
+      color: #362f26;
+      font-size: 15px;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <article>
+      <p><a href="./index.html">&larr; Back to GoldDesk Home</a></p>
+      <h1>Privacy Policy for GoldDesk</h1>
+      <p class="meta">Last updated: November 13, 2026</p>
+
+      <h2>1. Overview</h2>
+      <p>
+        GoldDesk (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;the app&rdquo;) is a gold loan appraisal,
+        settlement, and record management application. This Privacy Policy explains how GoldDesk collects,
+        uses, and protects your information.
+      </p>
+
+      <h2>2. Information We Access and Collect</h2>
+      <ul>
+        <li>
+          <strong>Google Account Information (Google Sign-In / Firebase Authentication):</strong>
+          When you sign in with Google, GoldDesk receives your Google account user ID, display name,
+          and email address strictly to authenticate your account and isolate your synced data.
+        </li>
+        <li>
+          <strong>App Business Records (Cloud Firestore):</strong>
+          Customer profiles, loan records, inspections, payments, receivables, holiday calendars,
+          settings, and appraisal photos you enter are stored locally on your device and synchronized
+          to your private, user-scoped space in Google Cloud Firestore.
+        </li>
+        <li>
+          <strong>Optional Google Drive Photo Backup (<code>drive.file</code> scope):</strong>
+          If you choose to connect Google Drive in Settings, GoldDesk requests access only to files
+          and folders that GoldDesk itself creates (<code>https://www.googleapis.com/auth/drive.file</code>)
+          to back up your appraisal photos into your own Google Drive. GoldDesk does not access, read,
+          or modify unrelated files in your Google Drive.
+        </li>
+      </ul>
+
+      <h2>3. How We Use Information</h2>
+      <p>
+        Your information is used solely to operate GoldDesk&rsquo;s appraisal management, real-time
+        cloud synchronization, and optional Google Drive backup features. We do not sell, rent,
+        or share your personal data or customer records with advertisers or third parties.
+      </p>
+
+      <h2>4. Data Security and Retention</h2>
+      <p>
+        Cloud data is protected by authenticated approved-account access rules in Cloud Firestore so only
+        authorized GoldDesk accounts can read or write workspace records. You may delete records in the app or
+        disconnect Google Drive at any time from Settings.
+      </p>
+
+      <h2>5. Account &amp; Data Deletion Requests</h2>
+      <p>
+        To request deletion of your cloud-synced account records or ask privacy questions, please contact your
+        GoldDesk workspace administrator.
+      </p>
+    </article>
+  </main>
+</body>
+</html>
