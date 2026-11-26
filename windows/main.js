@@ -41,6 +41,8 @@ const {
 const APP_DIR = path.resolve(path.join(__dirname, 'app'));
 const PREFERRED_PORT = 48721;
 const OAUTH_CLIENT_ID = '387085422488-732o2cav3r6ka2j88mlhr4hlm5tvhgt4.apps.googleusercontent.com';
+// Public Desktop OAuth client ID is safe to ship; the matching client secret is entered by the user and stored only in the encrypted local vault.
+const DEFAULT_DESKTOP_OAUTH_CLIENT_ID = '387085422488-c782qvpjoovbfmc2q5gb5q04kgsdnaag.apps.googleusercontent.com';
 
 const FIREBASE_WEB_CONFIG = {
   apiKey: 'AIzaSyD4E-_r5y3uZKh4i06a-KpNG2aOklkLNX4',
@@ -254,8 +256,9 @@ function getDesktopOAuthPublicStatus(expectedUid = '') {
     supported: true,
     configured: creds.configured,
     source: creds.source,
-    clientId: creds.clientId,
-    clientIdMasked: maskClientId(creds.clientId),
+    // Keep the Desktop Client ID prefilled even before the user saves the secret.
+    clientId: creds.clientId || DEFAULT_DESKTOP_OAUTH_CLIENT_ID,
+    clientIdMasked: maskClientId(creds.clientId || DEFAULT_DESKTOP_OAUTH_CLIENT_ID),
     hasSecret: Boolean(creds.clientSecret),
     hasRefreshToken,
     hasValidAccessToken,
